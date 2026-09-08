@@ -1,90 +1,165 @@
-# Scout Pro – Platforma Scoutingowa dla Klubów Piłkarskich
+# Scout Pro – Platforma Scoutingowa dla Klubów Piłkarskich / Scout Pro – Scouting Platform for Football Clubs
 
-**Scout Pro** to profesjonalna platforma webowa dedykowana dla klubów piłkarskich, służąca do zarządzania bazą zawodników, tworzenia zaawansowanych raportów scoutingowych, śledzenia potencjału motoryczno-taktycznego oraz przeprowadzania analiz opartych o sztuczną inteligencję (Google Gemini).
+## PL — Wersja polska
 
----
-
-## 🌟 Główne Funkcjonalności
-
-1. **Moduł Zawodników (CRUD)**: Dodawanie, edycja i usuwanie zawodników wraz z ich danymi (pozycja, wiek, klub, wzrost, noga) oraz zdjęciem profilowym.
-2. **Oceny Statystyk (1–20)**: Ocena pięciu kluczowych atrybutów: *Technika, Szybkość, Fizyczność, Kreatywność, Mentalność*. Wizualizacja na **autorskim wykresie radarowym SVG**.
-3. **Raporty Scoutingowe**: Możliwość tworzenia raportów z mocnymi i słabymi stronami, sugerowanym potencjałem oraz rekomendacją transferową (*KUP / OBSERWUJ / ODRZUĆ*).
-4. **Asystent AI (Google Gemini)**: Generowanie profilu opisowego gracza, automatyczna analiza potencjału, sugestie ścieżki treningowej oraz porównanie do znanych na świecie piłkarzy na podstawie ocen.
-5. **System Wideo**: Wgrywanie plików wideo z meczów/treningów bezpośrednio na podstronę profilu gracza i ich odtwarzanie.
-6. **Watchlist (Obserwowani)**: Zapisywanie zawodników do prywatnej listy szybkiego dostępu.
-7. **Powiadomienia z nawigacją**: System notyfikacji o nowo dodanych graczach, raportach lub wideo. Kliknięcie w powiadomienie automatycznie przekierowuje użytkownika bezpośrednio na profil danego zawodnika.
-8. **Eksport do PDF**: Drukowanie oraz generowanie profesjonalnego, dedykowanego raportu w formacie PDF jednym kliknięciem.
-9. **Panel Administratora**: W pełni funkcjonalny panel do zarządzania rolami użytkowników (zmiana ról na `Admin`, `Head Scout` lub `Scout`).
-10. **Pomocnik Logowania**: Szybki wybór i automatyczne uzupełnianie formularza logowania kontami testowymi bezpośrednio z interfejsu karty logowania.
+**Scout Pro** to profesjonalna platforma webowa dedykowana dla klubów piłkarskich, służąca do zarządzania bazą zawodników, tworzenia zaawansowanych raportów scoutingowych, śledzenia potencjału zawodników oraz archiwizacji materiałów wideo z meczów i treningów.
 
 ---
 
-## 💻 Stack Technologiczny
+## 🌟 Główne funkcjonalności
 
-* **Frontend**: React, TypeScript, Vite, Vanilla CSS, Lucide Icons.
-* **Backend**: Node.js, Express, TypeScript, Prisma ORM, Multer (file upload).
-* **Database**: SQLite (konfigurowalna pod PostgreSQL / Supabase).
-* **Sztuczna Inteligencja**: Google Gemini API via `@google/generative-ai` (z wbudowanym awaryjnym generatorem lokalnym w razie braku klucza).
+1. **Moduł Zawodników (CRUD)**: Dodawanie, edycja i usuwanie zawodników wraz z ich danymi (pozycja, wiek, klub, wzrost, preferowana noga) oraz zdjęciem profilowym.
+2. **Oceny Statystyk (1–20)**: Ocena pięciu kluczowych atrybutów: Technika, Szybkość, Fizyczność, Kreatywność, Mentalność. Wizualizacja na autorskim wykresie radarowym SVG.
+3. **Raporty Scoutingowe**: Tworzenie raportów z mocnymi i słabymi stronami, oceną potencjału i rekomendacją transferową (KUP / OBSERWUJ / ODRZUĆ).
+4. **Asystent AI (Google Gemini)**: Generowanie profilu opisowego gracza, automatyczna analiza potencjału, sugestie ścieżki treningowej oraz porównanie do znanych piłkarzy na podstawie dostępnych danych (z opcją użycia chmurowego API Gemini lub lokalnego generatora awaryjnego).
+5. **System Wideo**: Wgrywanie i odtwarzanie plików wideo powiązanych z profilem zawodnika.
+6. **Watchlist (Obserwowani)**: Przechowywanie wybranych zawodników na prywatnej liście obserwowanych.
+7. **Powiadomienia z nawigacją**: Notyfikacje o nowych zawodnikach, raportach lub materiałach wideo; kliknięcie powiadomienia przekierowuje do odpowiedniego profilu.
+8. **Eksport do PDF**: Generowanie profesjonalnego raportu w formacie PDF jednym kliknięciem.
+9. **Panel Administratora**: Zarządzanie użytkownikami i rolami (Admin, Head Scout, Scout).
+10. **Pomocnik Logowania**: Szybkie wypełnianie formularza logowania danymi testowymi z interfejsu.
 
 ---
 
-## 🚀 Instrukcja Uruchomienia Krok po Kroku
+## 💻 Stack technologiczny
 
-### Wymagania Wstępne
-* Zainstalowane środowisko **Node.js** (rekomendowana wersja v18 lub nowsza).
+* Frontend: React, TypeScript, Vite, Vanilla CSS, Lucide Icons
+* Backend: Node.js, Express, TypeScript, Prisma ORM, Multer (upload plików)
+* Baza danych: SQLite (możliwość konfiguracji pod PostgreSQL / Supabase)
+* Sztuczna inteligencja: Google Gemini via `@google/generative-ai` (z wbudowanym awaryjnym generatorem lokalnym, jeśli brak klucza)
 
 ---
 
-### Krok 1: Instalacja Zależności
-Uruchom w głównym folderze projektu polecenie, które zainstaluje paczki dla całego monorepo:
+## 🚀 Instrukcja uruchomienia — krok po kroku
+
+### Wymagania wstępne
+* Node.js (zalecana wersja v18 lub nowsza)
+
+### Krok 1 — instalacja zależności
+W głównym katalogu projektu uruchom:
 ```bash
 npm run install:all
 ```
 
----
+### Krok 2 — konfiguracja pliku .env
+W folderze `/backend` znajduje się plik `.env.example`. Skopiuj go do `.env` i dostosuj:
+* PORT=5000
+* DATABASE_URL="file:./dev.db"
+* JWT_SECRET=twoj_tajny_klucz
+* GEMINI_API_KEY="" (opcjonalnie; jeśli pusty, aplikacja użyje lokalnego generatora awaryjnego)
 
-### Krok 2: Konfiguracja Pliku Środowiskowego (.env)
-W folderze `/backend` znajduje się plik `.env` z domyślną konfiguracją. Możesz go zmodyfikować lub utworzyć na bazie `.env.example`:
-* `PORT=5000` (port serwera backendu).
-* `DATABASE_URL="file:./dev.db"` (ścieżka do lokalnej bazy SQLite).
-* `JWT_SECRET` (tajny klucz do tokenów autoryzacyjnych).
-* `GEMINI_API_KEY=""` (Opcjonalny klucz Google Gemini API z Google AI Studio. Wspiera nowe klucze zaczynające się od `AQ.` oraz starsze `AIzaSy`. **Pozostaw pusty, jeśli chcesz korzystać z lokalnego, inteligentnego generatora opinii AI bez dodatkowej konfiguracji**).
-  * **Wskaźnik statusu API:** W zakładce *Analiza AI* na profilu zawodnika znajduje się wizualna plakietka informująca, czy analiza pochodzi z chmury (zielony wskaźnik *Połączono z Gemini API*), z bazy danych (szary) czy z lokalnego generatora (pomarańczowy wskaźnik *Tryb offline*).
+W panelu aplikacji (np. Analiza AI) dostępny jest wskaźnik informujący, czy analiza pochodzi z Gemini API (połączono) czy z trybu lokalnego (awaryjny).
 
----
-
-### Krok 3: Inicjalizacja Bazy Danych
-Zbuduj bazę danych SQLite, zaaplikuj tabele relacyjne oraz wygeneruj klienta Prisma za pomocą komend:
+### Krok 3 — migracja i seed bazy danych
+Uruchom migracje i seed w katalogu backend:
 ```bash
 npm run db:migrate --prefix backend
-```
-
-Następnie zapełnij bazę przykładowymi graczami oraz kontami testowymi skautów za pomocą seeda:
-```bash
 npm run db:seed --prefix backend
 ```
 
----
-
-### Krok 4: Uruchomienie Aplikacji
-Uruchom jednocześnie frontend (Vite) oraz backend (Express) za pomocą jednej komendy z głównego katalogu monorepo:
+### Krok 4 — uruchomienie aplikacji
+Z głównego katalogu monorepo:
 ```bash
 npm run dev
 ```
-
-* **Frontend** będzie dostępny pod adresem: `http://localhost:5173`
-* **Backend** będzie dostępny pod adresem: `http://localhost:5000`
+* Frontend: http://localhost:5173
+* Backend: http://localhost:5000
 
 ---
 
-## 🔐 Konta Testowe (Zasilone w Seedu)
+## 🔐 Konta testowe (seed)
 
-W celach łatwego przetestowania poziomów dostępów i uprawnień, w bazie danych znajdują się następujące konta (można je automatycznie uzupełnić klikając przyciski na ekranie logowania):
+| Rola systemowa | E-mail | Login | Hasło | Uprawnienia |
+|---:|---|---|---|---|
+| Admin | admin@scoutpro.com | admin | adminpassword | Pełne uprawnienia: zarządzanie rolami, CRUD na zawodnikach |
+| Head Scout | headscout@scoutpro.com | headscout | headpassword | Zatwierdzanie/edycja raportów, edycja i dodawanie zawodników |
+| Scout | scout@scoutpro.com | scout | scoutpassword | Dodawanie zawodników, tworzenie raportów, watchlist (bez usuwania) |
 
-| Rola systemowa | Adres e-mail | Login (Username) | Hasło | Opis uprawnień |
-| :--- | :--- | :--- | :--- | :--- |
-| **Admin** | `admin@scoutpro.com` | `admin` | `adminpassword` | Zarządzanie rolami użytkowników (przypisywanie ról w panelu administratora), usuwanie zawodników, pełen CRUD. |
-| **Head Scout** | `headscout@scoutpro.com` | `headscout` | `headpassword` | Zatwierdzanie/edycja raportów, usuwanie zawodników, edycja i dodawanie graczy. |
-| **Scout** | `scout@scoutpro.com` | `scout` | `scoutpassword` | Dodawanie graczy, tworzenie raportów, własna lista obserwowanych (brak praw do usuwania). |
+---
 
-*W aplikacji podczas rejestracji nowego konta również możesz wybrać swoją początkową rolę testową, aby ułatwić weryfikację aplikacji.*
+## Licencja & notatki
+Projekt przygotowany jako demo/rozwiązanie praktyczne. Dostosuj konfiguracje produkcyjne (sekrety, baza danych, CORS) przed wdrożeniem.
+
+---
+
+## EN — English version
+
+# Scout Pro — Scouting Platform for Football Clubs
+
+**Scout Pro** is a professional web platform designed for football clubs to manage a player database, create advanced scouting reports, track player potential, and store video footage from matches and trainings.
+
+---
+
+## 🌟 Key Features
+
+1. **Players module (CRUD)**: Add, edit, and remove players with details (position, age, club, height, preferred foot) and profile photo.
+2. **Stat Ratings (1–20)**: Rate five core attributes: Technique, Speed, Physicality, Creativity, Mentality. Visualized with a custom SVG radar chart.
+3. **Scouting Reports**: Create reports highlighting strengths and weaknesses, potential level, and transfer recommendation (BUY / WATCH / REJECT).
+4. **AI Assistant (Google Gemini)**: Generate descriptive player profiles, automatic potential analysis, training path suggestions, and comparisons to known players based on available data (supports cloud Gemini API or a local fallback generator).
+5. **Video System**: Upload and play match/training videos linked to player profiles.
+6. **Watchlist**: Save players to a private quick-access watchlist.
+7. **Notifications with navigation**: Alerts for new players, reports, or videos — clicking a notification navigates directly to the relevant profile.
+8. **PDF Export**: One-click generation of professional PDF scouting reports.
+9. **Admin Panel**: Full user and role management (Admin, Head Scout, Scout).
+10. **Login Helper**: Quick-fill login helper to auto-populate test accounts from the UI.
+
+---
+
+## 💻 Tech Stack
+
+* Frontend: React, TypeScript, Vite, Vanilla CSS, Lucide Icons
+* Backend: Node.js, Express, TypeScript, Prisma ORM, Multer (file upload)
+* Database: SQLite (configurable to PostgreSQL / Supabase)
+* AI: Google Gemini via `@google/generative-ai` (with local fallback generator if no key is provided)
+
+---
+
+## 🚀 Run instructions — step by step
+
+### Prerequisites
+* Node.js (recommended v18+)
+
+### Step 1 — install dependencies
+From the repository root:
+```bash
+npm run install:all
+```
+
+### Step 2 — configure .env
+Copy `/backend/.env.example` to `/backend/.env` and set values:
+* PORT=5000
+* DATABASE_URL="file:./dev.db"
+* JWT_SECRET=your_jwt_secret
+* GEMINI_API_KEY="" (optional — leave empty to use local fallback)
+
+The UI includes an AI status badge showing whether analysis is from the cloud Gemini API or the local fallback.
+
+### Step 3 — database migration & seed
+Run:
+```bash
+npm run db:migrate --prefix backend
+npm run db:seed --prefix backend
+```
+
+### Step 4 — run the app
+From the root:
+```bash
+npm run dev
+```
+* Frontend: http://localhost:5173
+* Backend: http://localhost:5000
+
+---
+
+## 🔐 Test accounts (seeded)
+
+| Role | Email | Username | Password | Permissions |
+|---:|---|---|---|---|
+| Admin | admin@scoutpro.com | admin | adminpassword | Full access: manage roles, CRUD players |
+| Head Scout | headscout@scoutpro.com | headscout | headpassword | Approve/edit reports, add/edit players |
+| Scout | scout@scoutpro.com | scout | scoutpassword | Add players, create reports, watchlist (no delete) |
+
+---
+
+## License & notes
+This is a demo/practical project. Adjust production settings (secrets, DB, CORS) before deploying.
