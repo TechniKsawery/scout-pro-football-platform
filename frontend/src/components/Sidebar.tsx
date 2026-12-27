@@ -12,7 +12,7 @@ import { User } from '../services/api';
 
 interface SidebarProps {
   currentView: string;
-  onNavigate: (view: string, data?: any) => void;
+  onNavigate: (view: string, data?: unknown) => void;
   user: User;
   onLogout: () => void;
   unreadCount: number;

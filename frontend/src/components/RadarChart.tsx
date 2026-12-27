@@ -140,7 +140,7 @@ export const RadarChart: React.FC<RadarChartProps> = ({
                     fontSize="11"
                     fontWeight="600"
                     fontFamily="var(--font-title)"
-                    textAnchor={textAnchor as any}
+                    textAnchor={textAnchor}
                   >
                     {s.label} ({s.value})
                   </text>
