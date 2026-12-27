@@ -3,6 +3,7 @@ import { PrismaClient } from '@prisma/client';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
+import { PHOTO_EXTENSIONS, UploadError, discardUpload, hasExtension } from '../utils/uploads';
 import { authenticateJWT, authorizeRoles, AuthenticatedRequest } from '../middleware/auth.js';
 
 const router = Router();
@@ -11,46 +12,38 @@ const prisma = new PrismaClient();
 // Multer storage setup
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    let dest = 'uploads/';
-    if (file.fieldname === 'photo') {
-      dest = 'uploads/photos/';
-    } else if (file.fieldname === 'video') {
-      dest = 'uploads/videos/';
-    }
+    const dest = 'uploads/photos/';
     // Ensure directory exists
     fs.mkdirSync(dest, { recursive: true });
     cb(null, dest);
   },
   filename: (req, file, cb) => {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-    cb(null, file.fieldname + '-' + uniqueSuffix + path.extname(file.originalname));
+    cb(null, file.fieldname + '-' + uniqueSuffix + path.extname(file.originalname).toLowerCase());
   }
 });
 
 const upload = multer({
   storage: storage,
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB na zdjęcie
   fileFilter: (req, file, cb) => {
-    if (file.fieldname === 'photo') {
-      const allowedTypes = /jpeg|jpg|png|webp/i;
-      const ext = allowedTypes.test(path.extname(file.originalname));
-      const mime = allowedTypes.test(file.mimetype);
-      if (ext && mime) {
-        return cb(null, true);
-      }
-      cb(new Error('Tylko zdjęcia są dozwolone (jpeg, jpg, png, webp).'));
-    } else if (file.fieldname === 'video') {
-      const allowedTypes = /mp4|mov|avi|mkv/i;
-      const ext = allowedTypes.test(path.extname(file.originalname));
-      const mime = allowedTypes.test(file.mimetype);
-      if (ext && mime) {
-        return cb(null, true);
-      }
-      cb(new Error('Tylko nagrania wideo są dozwolone (mp4, mov, avi, mkv).'));
-    } else {
-      cb(null, true);
+    if (hasExtension(file.originalname, PHOTO_EXTENSIONS) && /^image\/(jpeg|png|webp)$/.test(file.mimetype)) {
+      return cb(null, true);
     }
+    cb(new UploadError('Tylko zdjęcia są dozwolone (jpeg, jpg, png, webp).'));
   }
 });
+
+// Ocena w skali 1-20; brak lub nieprawidłowa wartość -> wartość domyślna
+const parseRating = (value: unknown, fallback: number): number => {
+  const parsed = parseInt(String(value));
+  return isNaN(parsed) ? fallback : Math.min(20, Math.max(1, parsed));
+};
+
+const isValidNumber = (value: unknown, min: number, max: number): boolean => {
+  const parsed = parseInt(String(value));
+  return !isNaN(parsed) && parsed >= min && parsed <= max;
+};
 
 // GET / - List players with filtering (matching Dashboard.tsx search & filter options)
 router.get('/', authenticateJWT, async (req: AuthenticatedRequest, res: Response) => {
@@ -68,10 +61,10 @@ router.get('/', authenticateJWT, async (req: AuthenticatedRequest, res: Response
     if (club) {
       whereClause.club = { contains: club as string };
     }
-    if (minAge) {
+    if (minAge && !isNaN(parseInt(minAge as string))) {
       whereClause.age = { ...whereClause.age, gte: parseInt(minAge as string) };
     }
-    if (maxAge) {
+    if (maxAge && !isNaN(parseInt(maxAge as string))) {
       whereClause.age = { ...whereClause.age, lte: parseInt(maxAge as string) };
     }
     if (minPotential) {
@@ -172,7 +165,13 @@ router.post('/', authenticateJWT, upload.single('photo'), async (req: Authentica
     } = req.body;
 
     if (!firstName || !lastName || !position || !age || !club || !nationality || !height || !preferredFoot) {
+      discardUpload(req.file);
       return res.status(400).json({ error: 'Wszystkie podstawowe pola profilu są wymagane.' });
+    }
+
+    if (!isValidNumber(age, 1, 100) || !isValidNumber(height, 50, 250)) {
+      discardUpload(req.file);
+      return res.status(400).json({ error: 'Wiek lub wzrost ma nieprawidłową wartość.' });
     }
 
     const photoUrl = req.file ? `/uploads/photos/${req.file.filename}` : null;
@@ -188,11 +187,11 @@ router.post('/', authenticateJWT, upload.single('photo'), async (req: Authentica
         height: parseInt(height),
         preferredFoot,
         photoUrl,
-        technique: technique ? Math.min(20, Math.max(1, parseInt(technique))) : 10,
-        speed: speed ? Math.min(20, Math.max(1, parseInt(speed))) : 10,
-        physicality: physicality ? Math.min(20, Math.max(1, parseInt(physicality))) : 10,
-        creativity: creativity ? Math.min(20, Math.max(1, parseInt(creativity))) : 10,
-        mentality: mentality ? Math.min(20, Math.max(1, parseInt(mentality))) : 10,
+        technique: parseRating(technique, 10),
+        speed: parseRating(speed, 10),
+        physicality: parseRating(physicality, 10),
+        creativity: parseRating(creativity, 10),
+        mentality: parseRating(mentality, 10),
         creatorId: req.user!.id
       }
     });
@@ -220,10 +219,11 @@ router.post('/', authenticateJWT, upload.single('photo'), async (req: Authentica
 });
 
 // PUT /:id - Edit player
-router.put('/:id', authenticateJWT, upload.single('photo'), async (req: AuthenticatedRequest, res: Response) => {
+router.put('/:id', authenticateJWT, authorizeRoles(['ADMIN', 'HEAD_SCOUT']), upload.single('photo'), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const playerId = parseInt(req.params.id);
     if (isNaN(playerId)) {
+      discardUpload(req.file);
       return res.status(400).json({ error: 'Nieprawidłowy identyfikator' });
     }
 
@@ -232,6 +232,7 @@ router.put('/:id', authenticateJWT, upload.single('photo'), async (req: Authenti
     });
 
     if (!existingPlayer) {
+      discardUpload(req.file);
       return res.status(404).json({ error: 'Zawodnik nie istnieje' });
     }
 
@@ -250,6 +251,11 @@ router.put('/:id', authenticateJWT, upload.single('photo'), async (req: Authenti
       creativity,
       mentality
     } = req.body;
+
+    if ((age && !isValidNumber(age, 1, 100)) || (height && !isValidNumber(height, 50, 250))) {
+      discardUpload(req.file);
+      return res.status(400).json({ error: 'Wiek lub wzrost ma nieprawidłową wartość.' });
+    }
 
     let photoUrl = existingPlayer.photoUrl;
     if (req.file) {
@@ -274,11 +280,11 @@ router.put('/:id', authenticateJWT, upload.single('photo'), async (req: Authenti
         height: height ? parseInt(height) : existingPlayer.height,
         preferredFoot: preferredFoot || existingPlayer.preferredFoot,
         photoUrl,
-        technique: technique ? Math.min(20, Math.max(1, parseInt(technique))) : existingPlayer.technique,
-        speed: speed ? Math.min(20, Math.max(1, parseInt(speed))) : existingPlayer.speed,
-        physicality: physicality ? Math.min(20, Math.max(1, parseInt(physicality))) : existingPlayer.physicality,
-        creativity: creativity ? Math.min(20, Math.max(1, parseInt(creativity))) : existingPlayer.creativity,
-        mentality: mentality ? Math.min(20, Math.max(1, parseInt(mentality))) : existingPlayer.mentality
+        technique: parseRating(technique, existingPlayer.technique),
+        speed: parseRating(speed, existingPlayer.speed),
+        physicality: parseRating(physicality, existingPlayer.physicality),
+        creativity: parseRating(creativity, existingPlayer.creativity),
+        mentality: parseRating(mentality, existingPlayer.mentality)
       }
     });
 

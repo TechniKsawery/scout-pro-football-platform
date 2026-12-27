@@ -3,18 +3,30 @@ import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { getJwtSecret } from '../config/jwt';
+import { authLimiter } from '../middleware/rateLimit';
 import { authenticateJWT, AuthenticatedRequest } from '../middleware/auth.js';
 
 const router = Router();
 const prisma = new PrismaClient();
 
-// Register
-router.post('/register', async (req: AuthenticatedRequest, res: Response) => {
-  try {
-    const { username, email, password, role, name } = req.body;
+const MIN_PASSWORD_LENGTH = 8;
+const isText = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
 
-    if (!username || !email || !password) {
+// Register
+router.post('/register', authLimiter, async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const { username, email, password, name } = req.body;
+
+    if (!isText(username) || !isText(email) || !isText(password)) {
       return res.status(400).json({ error: 'Wymagane pola: username, email, password' });
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ error: 'Nieprawidłowy adres e-mail' });
+    }
+
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      return res.status(400).json({ error: `Hasło musi mieć co najmniej ${MIN_PASSWORD_LENGTH} znaków` });
     }
 
     const existingUser = await prisma.user.findFirst({
@@ -31,15 +43,15 @@ router.post('/register', async (req: AuthenticatedRequest, res: Response) => {
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
-    const finalRole = (role === 'ADMIN' || role === 'HEAD_SCOUT' || role === 'SCOUT') ? role : 'SCOUT';
 
     const user = await prisma.user.create({
       data: {
         username,
         email,
-        name: name || username,
+        name: isText(name) ? name : username,
         passwordHash,
-        role: finalRole
+        // Rejestracja zawsze tworzy skauta. Wyższą rolę nadaje administrator w panelu.
+        role: 'SCOUT'
       }
     });
 
@@ -66,12 +78,12 @@ router.post('/register', async (req: AuthenticatedRequest, res: Response) => {
 });
 
 // Login
-router.post('/login', async (req: AuthenticatedRequest, res: Response) => {
+router.post('/login', authLimiter, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { username, email, password } = req.body;
     const identifier = email || username;
 
-    if (!identifier || !password) {
+    if (!isText(identifier) || !isText(password)) {
       return res.status(400).json({ error: 'Nazwa użytkownika/e-mail i hasło są wymagane' });
     }
 
@@ -191,6 +203,16 @@ router.put('/users/:userId/role', authenticateJWT, async (req: AuthenticatedRequ
 
     if (!role || !['ADMIN', 'HEAD_SCOUT', 'SCOUT'].includes(role)) {
       return res.status(400).json({ error: 'Nieprawidłowa rola' });
+    }
+
+    // Administrator nie może odebrać uprawnień samemu sobie (mógłby zostać bez administratora)
+    if (userId === req.user.id) {
+      return res.status(400).json({ error: 'Nie możesz zmienić własnej roli' });
+    }
+
+    const targetUser = await prisma.user.findUnique({ where: { id: userId }, select: { id: true } });
+    if (!targetUser) {
+      return res.status(404).json({ error: 'Użytkownik nie istnieje' });
     }
 
     const updatedUser = await prisma.user.update({

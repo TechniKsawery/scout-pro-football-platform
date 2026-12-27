@@ -131,8 +131,9 @@ router.post('/analyze', authenticateJWT as any, async (req: AuthenticatedRequest
       const fallbackData = generateMockAIAnalysis(player);
       return res.json({ ...fallbackData, isMock: true });
     }
-  } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+  } catch (error) {
+    console.error('Błąd serwera:', error);
+    return res.status(500).json({ error: 'Wystąpił błąd serwera' });
   }
 });
 

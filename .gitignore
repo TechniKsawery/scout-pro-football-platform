@@ -23,5 +23,4 @@ yarn-debug.log*
 yarn-error.log*
 
 # Uploads content
-backend/uploads/video-*
-backend/uploads/photo-*
+backend/uploads/
