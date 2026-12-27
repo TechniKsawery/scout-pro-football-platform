@@ -45,7 +45,7 @@ npm run install:all
 W folderze `/backend` znajduje się plik `.env.example`. Skopiuj go do `.env` i dostosuj:
 * PORT=5000
 * DATABASE_URL="file:./dev.db"
-* JWT_SECRET=twoj_tajny_klucz
+* JWT_SECRET= (wymagane; bez niego serwer nie wystartuje – wygeneruj: `openssl rand -hex 32`)
 * GEMINI_API_KEY="" (opcjonalnie; jeśli pusty, aplikacja użyje lokalnego generatora awaryjnego)
 
 W panelu aplikacji (np. Analiza AI) dostępny jest wskaźnik informujący, czy analiza pochodzi z Gemini API (połączono) czy z trybu lokalnego (awaryjny).
@@ -129,7 +129,7 @@ npm run install:all
 Copy `/backend/.env.example` to `/backend/.env` and set values:
 * PORT=5000
 * DATABASE_URL="file:./dev.db"
-* JWT_SECRET=your_jwt_secret
+* JWT_SECRET= (required; the server will not start without it – generate: `openssl rand -hex 32`)
 * GEMINI_API_KEY="" (optional — leave empty to use local fallback)
 
 The UI includes an AI status badge showing whether analysis is from the cloud Gemini API or the local fallback.

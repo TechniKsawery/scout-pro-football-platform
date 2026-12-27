@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
+import { getJwtSecret } from '../config/jwt';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-key-scout-pro-123!';
 
 export interface AuthenticatedRequest extends Request {
   user?: {
@@ -18,7 +18,7 @@ export const authenticateJWT = (req: AuthenticatedRequest, res: Response, next: 
   if (authHeader) {
     const token = authHeader.split(' ')[1]; // "Bearer <TOKEN>"
 
-    jwt.verify(token, JWT_SECRET, (err, decoded) => {
+    jwt.verify(token, getJwtSecret(), (err, decoded) => {
       if (err) {
         return res.status(403).json({ error: 'Forbidden: Invalid or expired token' });
       }

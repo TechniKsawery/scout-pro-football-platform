@@ -2,11 +2,11 @@ import { Router, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { getJwtSecret } from '../config/jwt';
 import { authenticateJWT, AuthenticatedRequest } from '../middleware/auth.js';
 
 const router = Router();
 const prisma = new PrismaClient();
-const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-key-scout-pro-123!';
 
 // Register
 router.post('/register', async (req: AuthenticatedRequest, res: Response) => {
@@ -45,7 +45,7 @@ router.post('/register', async (req: AuthenticatedRequest, res: Response) => {
 
     const token = jwt.sign(
       { id: user.id, username: user.username, email: user.email, role: user.role, name: user.name },
-      JWT_SECRET,
+      getJwtSecret(),
       { expiresIn: '7d' }
     );
 
@@ -97,7 +97,7 @@ router.post('/login', async (req: AuthenticatedRequest, res: Response) => {
 
     const token = jwt.sign(
       { id: user.id, username: user.username, email: user.email, role: user.role, name: user.name },
-      JWT_SECRET,
+      getJwtSecret(),
       { expiresIn: '7d' }
     );
 

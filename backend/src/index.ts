@@ -5,6 +5,10 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
+// Bez JWT_SECRET serwer nie wystartuje (brak domyślnego klucza)
+import { assertJwtSecret } from './config/jwt';
+assertJwtSecret();
+
 import authRoutes from './routes/auth';
 import playerRoutes from './routes/players';
 import reportRoutes from './routes/reports';
