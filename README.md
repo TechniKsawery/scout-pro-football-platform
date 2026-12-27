@@ -74,6 +74,15 @@ npm run dev
 
 Inny adres backendu ustawisz zmienną `VITE_API_URL` (wzór: `frontend/.env.example`). Wersję demo uruchomisz lokalnie poleceniem `VITE_DEMO=true npm run dev --prefix frontend`.
 
+## ✅ Testy
+
+Testy automatyczne (Playwright) klikają wersję demo i sprawdzają wyszukiwarkę, dodawanie zawodników, raport PDF, panel administratora, rejestrację i widok na telefonie. Uruchamiają się też w CI przy każdej zmianie.
+
+```bash
+npx playwright install chromium   # raz
+npm run test:e2e
+```
+
 ---
 
 ## 🔐 Konta testowe (seed)
@@ -159,6 +168,15 @@ npm run dev
 * Backend: http://localhost:5000
 
 Set `VITE_API_URL` to point at another backend (see `frontend/.env.example`). To run the demo locally: `VITE_DEMO=true npm run dev --prefix frontend`.
+
+## ✅ Tests
+
+Automated tests (Playwright) click through the demo and cover search, adding players, the PDF report, the admin panel, sign-up and the phone layout. They also run in CI on every change.
+
+```bash
+npx playwright install chromium   # once
+npm run test:e2e
+```
 
 ---
 
