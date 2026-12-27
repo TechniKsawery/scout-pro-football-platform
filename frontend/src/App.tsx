@@ -3,6 +3,7 @@ import { LogIn, UserPlus, Bell, AlertCircle } from 'lucide-react';
 import { Dashboard } from './components/Dashboard';
 import { PlayerProfile } from './components/PlayerProfile';
 import { AdminPanel } from './components/AdminPanel';
+import { API_URL } from './config';
 
 interface UserInfo {
   username: string;
@@ -43,7 +44,7 @@ function App() {
   const fetchUserProfile = useCallback(async () => {
     setLoadingUser(true);
     try {
-      const res = await fetch('http://localhost:5000/api/auth/me', {
+      const res = await fetch(`${API_URL}/auth/me`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await res.json();
@@ -63,7 +64,7 @@ function App() {
   const fetchNotifications = useCallback(async () => {
     if (!token) return;
     try {
-      const res = await fetch('http://localhost:5000/api/notifications', {
+      const res = await fetch(`${API_URL}/notifications`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -92,7 +93,7 @@ function App() {
 
   const markNotificationRead = async (id: number) => {
     try {
-      const res = await fetch(`http://localhost:5000/api/notifications/${id}/read`, {
+      const res = await fetch(`${API_URL}/notifications/${id}/read`, {
         method: 'PUT',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -115,7 +116,7 @@ function App() {
 
   const clearNotifications = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/notifications/clear', {
+      const res = await fetch(`${API_URL}/notifications/clear`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -131,7 +132,7 @@ function App() {
     e.preventDefault();
     setAuthError('');
     try {
-      const res = await fetch('http://localhost:5000/api/auth/login', {
+      const res = await fetch(`${API_URL}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: authEmail, password: authPassword })
@@ -151,7 +152,7 @@ function App() {
     e.preventDefault();
     setAuthError('');
     try {
-      const res = await fetch('http://localhost:5000/api/auth/register', {
+      const res = await fetch(`${API_URL}/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

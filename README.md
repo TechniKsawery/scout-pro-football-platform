@@ -1,5 +1,12 @@
 # Scout Pro – Platforma Scoutingowa dla Klubów Piłkarskich / Scout Pro – Scouting Platform for Football Clubs
 
+[![CI](https://github.com/TechniKsawery/scout-pro-football-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/TechniKsawery/scout-pro-football-platform/actions/workflows/ci.yml)
+
+> 🔗 **Demo na żywo / Live demo:** https://techniksawery.github.io/scout-pro-football-platform/
+>
+> **PL:** Demo działa bez serwera: backend zastępuje atrapa w przeglądarce, a dane zostają w `localStorage`. Na ekranie logowania kliknij jedno z kont testowych.
+> **EN:** The demo runs without a server: an in-browser mock replaces the backend and data stays in `localStorage`. Click any test account on the login screen.
+
 ## PL — Wersja polska
 
 **Scout Pro** to profesjonalna platforma webowa dedykowana dla klubów piłkarskich, służąca do zarządzania bazą zawodników, tworzenia zaawansowanych raportów scoutingowych, śledzenia potencjału zawodników oraz archiwizacji materiałów wideo z meczów i treningów.
@@ -64,6 +71,8 @@ npm run dev
 ```
 * Frontend: http://localhost:5173
 * Backend: http://localhost:5000
+
+Inny adres backendu ustawisz zmienną `VITE_API_URL` (wzór: `frontend/.env.example`). Wersję demo uruchomisz lokalnie poleceniem `VITE_DEMO=true npm run dev --prefix frontend`.
 
 ---
 
@@ -148,6 +157,8 @@ npm run dev
 ```
 * Frontend: http://localhost:5173
 * Backend: http://localhost:5000
+
+Set `VITE_API_URL` to point at another backend (see `frontend/.env.example`). To run the demo locally: `VITE_DEMO=true npm run dev --prefix frontend`.
 
 ---
 
