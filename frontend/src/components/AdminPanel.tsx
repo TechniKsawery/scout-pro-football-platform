@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Shield, User, ArrowLeft, RefreshCw, Check, AlertCircle } from 'lucide-react';
+import { API_URL } from '../config';
 
 interface UserData {
   id: number;
@@ -26,7 +27,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ token, onBack, currentUs
     setLoading(true);
     setError('');
     try {
-      const res = await fetch('http://localhost:5000/api/auth/users', {
+      const res = await fetch(`${API_URL}/auth/users`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -49,7 +50,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ token, onBack, currentUs
     setError('');
     setSuccess('');
     try {
-      const res = await fetch(`http://localhost:5000/api/auth/users/${userId}/role`, {
+      const res = await fetch(`${API_URL}/auth/users/${userId}/role`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

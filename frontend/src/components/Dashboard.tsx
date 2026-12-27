@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Search, UserPlus, Filter, Star, Award, RefreshCw, LogOut } from 'lucide-react';
+import { API_URL, assetUrl } from '../config';
 
 interface Player {
   id: number;
@@ -66,7 +67,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ token, user, onSelectPlaye
 
   const fetchWatchlist = useCallback(async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/watchlist', {
+      const res = await fetch(`${API_URL}/watchlist`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -81,7 +82,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ token, user, onSelectPlaye
   const fetchPlayers = useCallback(async () => {
     setLoading(true);
     try {
-      let url = 'http://localhost:5000/api/players?';
+      let url = `${API_URL}/players?`;
       if (position) url += `position=${encodeURIComponent(position)}&`;
       if (country) url += `country=${encodeURIComponent(country)}&`;
       if (club) url += `club=${encodeURIComponent(club)}&`;
@@ -113,7 +114,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ token, user, onSelectPlaye
     const isWatched = watchlistIds.includes(playerId);
     try {
       if (isWatched) {
-        const res = await fetch(`http://localhost:5000/api/watchlist/${playerId}`, {
+        const res = await fetch(`${API_URL}/watchlist/${playerId}`, {
           method: 'DELETE',
           headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -121,7 +122,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ token, user, onSelectPlaye
           setWatchlistIds(watchlistIds.filter(id => id !== playerId));
         }
       } else {
-        const res = await fetch('http://localhost:5000/api/watchlist', {
+        const res = await fetch(`${API_URL}/watchlist`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -152,7 +153,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ token, user, onSelectPlaye
     }
 
     try {
-      const res = await fetch('http://localhost:5000/api/players', {
+      const res = await fetch(`${API_URL}/players`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`
@@ -204,14 +205,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ token, user, onSelectPlaye
     <div className="animate-fade-in" style={{ padding: '20px', maxWidth: '1400px', margin: '0 auto' }}>
       
       {/* Pasek nagłówka */}
-      <div className="glass-panel" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '15px 30px', marginBottom: '30px', borderRadius: 'var(--radius-lg)' }}>
+      <div className="glass-panel" style={{ display: 'flex', flexWrap: 'wrap', gap: '15px', justifyContent: 'space-between', alignItems: 'center', padding: '15px 30px', marginBottom: '30px', borderRadius: 'var(--radius-lg)' }}>
         <div>
           <h1 style={{ fontSize: '24px', fontWeight: 800, background: 'linear-gradient(135deg, #10b981 0%, #3b82f6 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
             SCOUT PRO
           </h1>
           <p style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>Zalogowany jako: <span style={{ fontWeight: 600, color: 'var(--color-text-main)' }}>{user.name} ({user.role})</span></p>
         </div>
-        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
           {user.role === 'ADMIN' && (
             <button onClick={onViewAdmin} className="btn btn-secondary">
               Panel Administratora
@@ -233,7 +234,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ token, user, onSelectPlaye
       </div>
 
       {/* Grid: Filtry i Lista */}
-      <div style={{ display: 'grid', gridTemplateColumns: '300px 1fr', gap: '30px' }}>
+      <div className="dashboard-layout">
         
         {/* Panel boczny filtrów */}
         <div className="glass-panel" style={{ padding: '20px', height: 'fit-content' }}>
@@ -351,7 +352,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ token, user, onSelectPlaye
                     <div style={{ height: '160px', width: '100%', background: 'linear-gradient(to bottom, rgba(16,185,129,0.1), rgba(0,0,0,0.6))', position: 'relative' }}>
                       {player.photoUrl ? (
                         <img 
-                          src={player.photoUrl.startsWith('http') ? player.photoUrl : `http://localhost:5000${player.photoUrl}`} 
+                          src={assetUrl(player.photoUrl)} 
                           alt={`${player.firstName} ${player.lastName}`}
                           style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.8 }}
                           onError={(e) => {

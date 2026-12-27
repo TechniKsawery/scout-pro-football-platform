@@ -1,5 +1,12 @@
 # Scout Pro – Platforma Scoutingowa dla Klubów Piłkarskich / Scout Pro – Scouting Platform for Football Clubs
 
+[![CI](https://github.com/TechniKsawery/scout-pro-football-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/TechniKsawery/scout-pro-football-platform/actions/workflows/ci.yml)
+
+> 🔗 **Demo na żywo / Live demo:** https://techniksawery.github.io/scout-pro-football-platform/
+>
+> **PL:** Demo działa bez serwera: backend zastępuje atrapa w przeglądarce, a dane zostają w `localStorage`. Na ekranie logowania kliknij jedno z kont testowych.
+> **EN:** The demo runs without a server: an in-browser mock replaces the backend and data stays in `localStorage`. Click any test account on the login screen.
+
 ## PL — Wersja polska
 
 **Scout Pro** to profesjonalna platforma webowa dedykowana dla klubów piłkarskich, służąca do zarządzania bazą zawodników, tworzenia zaawansowanych raportów scoutingowych, śledzenia potencjału zawodników oraz archiwizacji materiałów wideo z meczów i treningów.
@@ -64,6 +71,17 @@ npm run dev
 ```
 * Frontend: http://localhost:5173
 * Backend: http://localhost:5000
+
+Inny adres backendu ustawisz zmienną `VITE_API_URL` (wzór: `frontend/.env.example`). Wersję demo uruchomisz lokalnie poleceniem `VITE_DEMO=true npm run dev --prefix frontend`.
+
+## ✅ Testy
+
+Testy automatyczne (Playwright) klikają wersję demo i sprawdzają wyszukiwarkę, dodawanie zawodników, raport PDF, panel administratora, rejestrację i widok na telefonie. Uruchamiają się też w CI przy każdej zmianie.
+
+```bash
+npx playwright install chromium   # raz
+npm run test:e2e
+```
 
 ---
 
@@ -148,6 +166,17 @@ npm run dev
 ```
 * Frontend: http://localhost:5173
 * Backend: http://localhost:5000
+
+Set `VITE_API_URL` to point at another backend (see `frontend/.env.example`). To run the demo locally: `VITE_DEMO=true npm run dev --prefix frontend`.
+
+## ✅ Tests
+
+Automated tests (Playwright) click through the demo and cover search, adding players, the PDF report, the admin panel, sign-up and the phone layout. They also run in CI on every change.
+
+```bash
+npx playwright install chromium   # once
+npm run test:e2e
+```
 
 ---
 

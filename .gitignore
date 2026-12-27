@@ -26,3 +26,7 @@ yarn-error.log*
 backend/uploads/
 
 *.tsbuildinfo
+
+# Testy e2e
+/test-results/
+/playwright-report/

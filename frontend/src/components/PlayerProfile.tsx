@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { ArrowLeft, FileText, Video as VideoIcon, BrainCircuit, Trash2, Plus, Sparkles, Upload, FileDown, RefreshCw } from 'lucide-react';
+import { API_URL, assetUrl } from '../config';
 
 interface Report {
   id: number;
@@ -83,7 +84,7 @@ export const PlayerProfile: React.FC<PlayerProfileProps> = ({ playerId, token, u
   const fetchPlayerDetails = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(`http://localhost:5000/api/players/${playerId}`, {
+      const res = await fetch(`${API_URL}/players/${playerId}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await res.json();
@@ -126,7 +127,7 @@ export const PlayerProfile: React.FC<PlayerProfileProps> = ({ playerId, token, u
     };
 
     try {
-      const res = await fetch('http://localhost:5000/api/reports', {
+      const res = await fetch(`${API_URL}/reports`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -153,7 +154,7 @@ export const PlayerProfile: React.FC<PlayerProfileProps> = ({ playerId, token, u
   const handleDeleteReport = async (reportId: number) => {
     if (!window.confirm('Czy na pewno chcesz usunąć ten raport scoutingowy?')) return;
     try {
-      const res = await fetch(`http://localhost:5000/api/reports/${reportId}`, {
+      const res = await fetch(`${API_URL}/reports/${reportId}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -167,7 +168,7 @@ export const PlayerProfile: React.FC<PlayerProfileProps> = ({ playerId, token, u
 
   const handleDownloadPDF = async (reportId: number) => {
     try {
-      const res = await fetch(`http://localhost:5000/api/reports/${reportId}/pdf`, {
+      const res = await fetch(`${API_URL}/reports/${reportId}/pdf`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (!res.ok) throw new Error('Generowanie PDF nie powiodło się');
@@ -187,7 +188,7 @@ export const PlayerProfile: React.FC<PlayerProfileProps> = ({ playerId, token, u
   const handleGenerateAI = async () => {
     setGeneratingAi(true);
     try {
-      const res = await fetch('http://localhost:5000/api/ai/analyze', {
+      const res = await fetch(`${API_URL}/ai/analyze`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -221,7 +222,7 @@ export const PlayerProfile: React.FC<PlayerProfileProps> = ({ playerId, token, u
     form.append('video', videoFile);
 
     try {
-      const res = await fetch('http://localhost:5000/api/videos/upload', {
+      const res = await fetch(`${API_URL}/videos/upload`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`
@@ -282,7 +283,7 @@ export const PlayerProfile: React.FC<PlayerProfileProps> = ({ playerId, token, u
       </button>
 
       {/* Główny układ profilu */}
-      <div style={{ display: 'grid', gridTemplateColumns: '350px 1fr', gap: '30px', alignItems: 'start' }}>
+      <div className="profile-layout">
         
         {/* Kolumna lewa: Dane osobowe i statystyki */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -292,7 +293,7 @@ export const PlayerProfile: React.FC<PlayerProfileProps> = ({ playerId, token, u
             <div style={{ width: '100%', height: '240px', borderRadius: 'var(--radius-md)', overflow: 'hidden', marginBottom: '20px', background: 'rgba(255,255,255,0.03)' }}>
               {player.photoUrl ? (
                 <img 
-                  src={player.photoUrl.startsWith('http') ? player.photoUrl : `http://localhost:5000${player.photoUrl}`} 
+                  src={assetUrl(player.photoUrl)} 
                   alt={`${player.firstName} ${player.lastName}`}
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   onError={(e) => {
@@ -497,7 +498,7 @@ export const PlayerProfile: React.FC<PlayerProfileProps> = ({ playerId, token, u
                 <div style={{ position: 'fixed', left: 0, top: 0, width: '100%', height: '100%', background: 'rgba(0,0,0,0.95)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '30px' }} onClick={() => setActiveVideoUrl(null)}>
                   <div style={{ position: 'relative', width: '100%', maxWidth: '800px' }} onClick={e => e.stopPropagation()}>
                     <video 
-                      src={`http://localhost:5000${activeVideoUrl}`}
+                      src={assetUrl(activeVideoUrl)}
                       controls 
                       autoPlay 
                       style={{ width: '100%', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)', boxShadow: '0px 0px 40px rgba(0,0,0,0.8)' }}
@@ -618,7 +619,7 @@ export const PlayerProfile: React.FC<PlayerProfileProps> = ({ playerId, token, u
                   {/* Podsumowanie */}
                   <div className="glass-panel" style={{ padding: '20px', borderLeft: '4px solid var(--color-primary)' }}>
                     <h4 style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', color: 'var(--color-primary)' }}>
-                      <Sparkles size={16} /> Podsumowanie i Profil Profilu AI
+                      <Sparkles size={16} /> Podsumowanie i profil zawodnika (AI)
                     </h4>
                     <p style={{ fontSize: '14px', lineHeight: 1.6 }}>{aiResult.description}</p>
                   </div>
