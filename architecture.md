@@ -55,5 +55,5 @@ Baza danych zdefiniowana jest w `/backend/prisma/schema.prisma` i składa się z
 ## 4. Moduł AI i Heurystyki (Gemini API Integration)
 
 Asystent AI analizuje wejściowe dane gracza na dwa sposoby:
-1. **Z kluczem API (Gemini)**: Pobiera token `GEMINI_API_KEY`, tworzy sesję z modelem `gemini-1.5-flash` i na bazie szczegółowych promptów generuje naturalny opis taktyczny, porównuje zawodnika do prawdziwych gwiazd futbolu o takich samych statystykach oraz buduje spersonalizowaną ścieżkę rozwoju (wskazówki treningowe).
+1. **Z kluczem API (Gemini)**: Pobiera token `GEMINI_API_KEY`, tworzy sesję z modelem `gemini-3.5-flash-lite` (można zmienić przez `GEMINI_MODEL`) i na bazie szczegółowych promptów generuje naturalny opis taktyczny, porównuje zawodnika do prawdziwych gwiazd futbolu o takich samych statystykach oraz buduje spersonalizowaną ścieżkę rozwoju (wskazówki treningowe).
 2. **Bez klucza API (Heurystyczny generator lokalny)**: Analizuje wartości parametrów (np. najwyższe cechy, wiek) i automatycznie składa profesjonalny, wieloaspektowy tekst w języku polskim. Gwarantuje to poprawne i imponujące działanie modułu AI natychmiast po uruchomieniu aplikacji, bez konieczności konfiguracji API.
