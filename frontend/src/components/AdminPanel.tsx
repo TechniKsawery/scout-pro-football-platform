@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Shield, User, ArrowLeft, RefreshCw, Check, AlertCircle } from 'lucide-react';
 
 interface UserData {
@@ -22,7 +22,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ token, onBack, currentUs
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -34,16 +34,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ token, onBack, currentUs
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Nie udało się pobrać listy użytkowników');
       setUsers(data);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError((err as Error).message);
     } finally {
       setLoading(false);
     }
-  };
+  }, [token]);
 
   useEffect(() => {
     fetchUsers();
-  }, []);
+  }, [fetchUsers]);
 
   const handleRoleChange = async (userId: number, newRole: string) => {
     setError('');
@@ -63,8 +63,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ token, onBack, currentUs
       setUsers(users.map(u => u.id === userId ? { ...u, role: newRole } : u));
       setSuccess(`Zmieniono rolę dla ${data.username} na ${newRole}`);
       setTimeout(() => setSuccess(''), 3000);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError((err as Error).message);
     }
   };
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { ArrowLeft, FileText, Video as VideoIcon, BrainCircuit, Trash2, Plus, Sparkles, Upload, FileDown, RefreshCw } from 'lucide-react';
 
 interface Report {
@@ -80,7 +80,7 @@ export const PlayerProfile: React.FC<PlayerProfileProps> = ({ playerId, token, u
   const [videoError, setVideoError] = useState('');
   const [activeVideoUrl, setActiveVideoUrl] = useState<string | null>(null);
 
-  const fetchPlayerDetails = async () => {
+  const fetchPlayerDetails = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetch(`http://localhost:5000/api/players/${playerId}`, {
@@ -107,11 +107,11 @@ export const PlayerProfile: React.FC<PlayerProfileProps> = ({ playerId, token, u
     } finally {
       setLoading(false);
     }
-  };
+  }, [token, playerId]);
 
   useEffect(() => {
     fetchPlayerDetails();
-  }, [playerId]);
+  }, [fetchPlayerDetails]);
 
   const handleCreateReport = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -145,8 +145,8 @@ export const PlayerProfile: React.FC<PlayerProfileProps> = ({ playerId, token, u
         recommendation: 'MONITOR'
       });
       fetchPlayerDetails();
-    } catch (err: any) {
-      setReportError(err.message);
+    } catch (err) {
+      setReportError((err as Error).message);
     }
   };
 
@@ -234,8 +234,8 @@ export const PlayerProfile: React.FC<PlayerProfileProps> = ({ playerId, token, u
       setVideoTitle('');
       setVideoFile(null);
       fetchPlayerDetails();
-    } catch (err: any) {
-      setVideoError(err.message);
+    } catch (err) {
+      setVideoError((err as Error).message);
     } finally {
       setUploadingVideo(false);
     }

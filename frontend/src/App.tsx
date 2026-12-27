@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { LogIn, UserPlus, Bell, AlertCircle } from 'lucide-react';
 import { Dashboard } from './components/Dashboard';
 import { PlayerProfile } from './components/PlayerProfile';
@@ -40,22 +40,7 @@ function App() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [showNotifications, setShowNotifications] = useState(false);
 
-  useEffect(() => {
-    if (token) {
-      localStorage.setItem('token', token);
-      fetchUserProfile();
-      fetchNotifications();
-      // Odpytuj o powiadomienia co 15 sekund
-      const interval = setInterval(fetchNotifications, 15000);
-      return () => clearInterval(interval);
-    } else {
-      localStorage.removeItem('token');
-      setUser(null);
-      setNotifications([]);
-    }
-  }, [token]);
-
-  const fetchUserProfile = async () => {
+  const fetchUserProfile = useCallback(async () => {
     setLoadingUser(true);
     try {
       const res = await fetch('http://localhost:5000/api/auth/me', {
@@ -73,9 +58,9 @@ function App() {
     } finally {
       setLoadingUser(false);
     }
-  };
+  }, [token]);
 
-  const fetchNotifications = async () => {
+  const fetchNotifications = useCallback(async () => {
     if (!token) return;
     try {
       const res = await fetch('http://localhost:5000/api/notifications', {
@@ -88,7 +73,22 @@ function App() {
     } catch (err) {
       console.error(err);
     }
-  };
+  }, [token]);
+
+  useEffect(() => {
+    if (token) {
+      localStorage.setItem('token', token);
+      fetchUserProfile();
+      fetchNotifications();
+      // Odpytuj o powiadomienia co 15 sekund
+      const interval = setInterval(fetchNotifications, 15000);
+      return () => clearInterval(interval);
+    } else {
+      localStorage.removeItem('token');
+      setUser(null);
+      setNotifications([]);
+    }
+  }, [token, fetchUserProfile, fetchNotifications]);
 
   const markNotificationRead = async (id: number) => {
     try {
@@ -142,8 +142,8 @@ function App() {
       setToken(data.token);
       setUser(data.user);
       setCurrentView('dashboard');
-    } catch (err: any) {
-      setAuthError(err.message);
+    } catch (err) {
+      setAuthError((err as Error).message);
     }
   };
 
@@ -167,8 +167,8 @@ function App() {
       setToken(data.token);
       setUser(data.user);
       setCurrentView('dashboard');
-    } catch (err: any) {
-      setAuthError(err.message);
+    } catch (err) {
+      setAuthError((err as Error).message);
     }
   };
 

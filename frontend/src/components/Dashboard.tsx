@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Search, UserPlus, Filter, Star, Award, RefreshCw, LogOut } from 'lucide-react';
 
 interface Player {
@@ -64,21 +64,21 @@ export const Dashboard: React.FC<DashboardProps> = ({ token, user, onSelectPlaye
   const [formError, setFormError] = useState('');
   const [showOnlyWatchlist, setShowOnlyWatchlist] = useState(false);
 
-  const fetchWatchlist = async () => {
+  const fetchWatchlist = useCallback(async () => {
     try {
       const res = await fetch('http://localhost:5000/api/watchlist', {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
         const data = await res.json();
-        setWatchlistIds(data.map((p: any) => p.id));
+        setWatchlistIds(data.map((p: { id: number }) => p.id));
       }
     } catch (err) {
       console.error(err);
     }
-  };
+  }, [token]);
 
-  const fetchPlayers = async () => {
+  const fetchPlayers = useCallback(async () => {
     setLoading(true);
     try {
       let url = 'http://localhost:5000/api/players?';
@@ -101,12 +101,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ token, user, onSelectPlaye
     } finally {
       setLoading(false);
     }
-  };
+  }, [token, position, country, club, minAge, maxAge, potentialFilter, search]);
 
   useEffect(() => {
     fetchPlayers();
     fetchWatchlist();
-  }, [position, country, club, minAge, maxAge, potentialFilter, search]);
+  }, [fetchPlayers, fetchWatchlist]);
 
   const handleToggleWatchlist = async (e: React.MouseEvent, playerId: number) => {
     e.stopPropagation();
@@ -181,8 +181,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ token, user, onSelectPlaye
       });
       setPhotoFile(null);
       fetchPlayers();
-    } catch (err: any) {
-      setFormError(err.message);
+    } catch (err) {
+      setFormError((err as Error).message);
     }
   };
 
