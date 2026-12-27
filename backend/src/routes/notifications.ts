@@ -16,8 +16,9 @@ router.get('/', authenticateJWT as any, async (req: AuthenticatedRequest, res) =
     });
 
     return res.json(notifications);
-  } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+  } catch (error) {
+    console.error('Błąd serwera:', error);
+    return res.status(500).json({ error: 'Wystąpił błąd serwera' });
   }
 });
 
@@ -26,14 +27,22 @@ router.put('/:id/read', authenticateJWT as any, async (req: AuthenticatedRequest
   try {
     if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
 
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) return res.status(400).json({ error: 'Nieprawidłowy identyfikator' });
+
+    // Tylko własne powiadomienie
+    const existing = await prisma.notification.findFirst({ where: { id, userId: req.user.id } });
+    if (!existing) return res.status(404).json({ error: 'Powiadomienie nie istnieje' });
+
     const notification = await prisma.notification.update({
-      where: { id: parseInt(req.params.id) },
+      where: { id },
       data: { read: true }
     });
 
     return res.json(notification);
-  } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+  } catch (error) {
+    console.error('Błąd serwera:', error);
+    return res.status(500).json({ error: 'Wystąpił błąd serwera' });
   }
 });
 
@@ -50,8 +59,9 @@ router.delete('/clear', authenticateJWT as any, async (req: AuthenticatedRequest
     });
 
     return res.json({ message: 'Notifications cleared' });
-  } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+  } catch (error) {
+    console.error('Błąd serwera:', error);
+    return res.status(500).json({ error: 'Wystąpił błąd serwera' });
   }
 });
 

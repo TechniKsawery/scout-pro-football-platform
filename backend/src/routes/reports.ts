@@ -1,10 +1,25 @@
 import { Router, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
 import PDFDocument from 'pdfkit';
+import path from 'path';
 import { authenticateJWT, AuthenticatedRequest } from '../middleware/auth';
 
 const prisma = new PrismaClient();
 const router = Router();
+
+// Wbudowana w PDF Helvetica nie ma polskich znaków (ą, ę, ł...), dlatego osadzamy DejaVu Sans.
+const FONT_DIR = path.join(path.dirname(require.resolve('dejavu-fonts-ttf/package.json')), 'ttf');
+const FONT_REGULAR = path.join(FONT_DIR, 'DejaVuSans.ttf');
+const FONT_BOLD = path.join(FONT_DIR, 'DejaVuSans-Bold.ttf');
+
+// Nagłówki HTTP przyjmują tylko ASCII: "Źdźbło" -> "Zdzblo"
+const toAsciiFilename = (value: string): string =>
+  value
+    .replace(/ł/g, 'l')
+    .replace(/Ł/g, 'L')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^A-Za-z0-9_-]+/g, '_') || 'player';
 
 // Helper: Notify users of changes
 async function createNotificationForWatchers(playerId: number, message: string) {
@@ -47,8 +62,13 @@ router.post('/', authenticateJWT as any, async (req: AuthenticatedRequest, res) 
       return res.status(400).json({ error: 'Required fields missing' });
     }
 
+    const playerIdNumber = parseInt(playerId);
+    if (isNaN(playerIdNumber)) {
+      return res.status(400).json({ error: 'Invalid player ID' });
+    }
+
     const player = await prisma.player.findUnique({
-      where: { id: parseInt(playerId) }
+      where: { id: playerIdNumber }
     });
 
     if (!player) {
@@ -76,8 +96,9 @@ router.post('/', authenticateJWT as any, async (req: AuthenticatedRequest, res) 
     );
 
     return res.status(201).json(report);
-  } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+  } catch (error) {
+    console.error('Błąd serwera:', error);
+    return res.status(500).json({ error: 'Wystąpił błąd serwera' });
   }
 });
 
@@ -131,8 +152,9 @@ router.put('/:id', authenticateJWT as any, async (req: AuthenticatedRequest, res
     );
 
     return res.json(updatedReport);
-  } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+  } catch (error) {
+    console.error('Błąd serwera:', error);
+    return res.status(500).json({ error: 'Wystąpił błąd serwera' });
   }
 });
 
@@ -160,8 +182,9 @@ router.delete('/:id', authenticateJWT as any, async (req: AuthenticatedRequest, 
     });
 
     return res.json({ message: 'Report deleted successfully' });
-  } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+  } catch (error) {
+    console.error('Błąd serwera:', error);
+    return res.status(500).json({ error: 'Wystąpił błąd serwera' });
   }
 });
 
@@ -186,8 +209,8 @@ router.get('/:id/pdf', authenticateJWT as any, async (req, res) => {
     const { player, author } = report;
 
     // Create PDF
-    const doc = new PDFDocument({ margin: 50 });
-    const filename = `ScoutReport_${player.lastName}_${Date.now()}.pdf`;
+    const doc = new PDFDocument({ margin: 50, font: FONT_REGULAR });
+    const filename = `ScoutReport_${toAsciiFilename(player.lastName)}_${Date.now()}.pdf`;
 
     res.setHeader('Content-disposition', `attachment; filename="${filename}"`);
     res.setHeader('Content-type', 'application/pdf');
@@ -232,11 +255,11 @@ router.get('/:id/pdf', authenticateJWT as any, async (req, res) => {
     doc.moveDown(0.5);
 
     doc.fontSize(11).fillColor('#334155');
-    doc.fillColor('#0f766e').font('Helvetica-Bold').text('Strengths:').font('Helvetica');
+    doc.fillColor('#0f766e').font(FONT_BOLD).text('Strengths:').font(FONT_REGULAR);
     doc.fillColor('#334155').text(report.strengths);
     doc.moveDown(0.5);
 
-    doc.fillColor('#b91c1c').font('Helvetica-Bold').text('Weaknesses:').font('Helvetica');
+    doc.fillColor('#b91c1c').font(FONT_BOLD).text('Weaknesses:').font(FONT_REGULAR);
     doc.fillColor('#334155').text(report.weaknesses);
     doc.moveDown(0.5);
 
@@ -276,8 +299,9 @@ router.get('/:id/pdf', authenticateJWT as any, async (req, res) => {
     doc.text(`Date generated: ${new Date(report.createdAt).toLocaleDateString()}`, { align: 'left' });
 
     doc.end();
-  } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+  } catch (error) {
+    console.error('Błąd serwera:', error);
+    return res.status(500).json({ error: 'Wystąpił błąd serwera' });
   }
 });
 

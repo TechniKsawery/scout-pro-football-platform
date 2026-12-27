@@ -3,6 +3,7 @@ import { PrismaClient } from '@prisma/client';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
+import { UploadError, VIDEO_EXTENSIONS, discardUpload, hasExtension } from '../utils/uploads';
 import { authenticateJWT, AuthenticatedRequest } from '../middleware/auth';
 
 const prisma = new PrismaClient();
@@ -21,20 +22,19 @@ const storage = multer.diskStorage({
   },
   filename: (req, file, cb) => {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-    cb(null, 'video-' + uniqueSuffix + path.extname(file.originalname));
+    cb(null, 'video-' + uniqueSuffix + path.extname(file.originalname).toLowerCase());
   }
 });
 
 const upload = multer({
   storage,
   fileFilter: (req, file, cb) => {
-    const filetypes = /mp4|mov|avi|mkv|webm/;
-    const mimetype = filetypes.test(file.mimetype);
-    const extname = filetypes.test(path.extname(file.originalname).toLowerCase());
-    if (mimetype && extname) {
+    // Typ MIME zależy od systemu (np. .mov to video/quicktime, .mkv to video/x-matroska),
+    // więc wymagamy ogólnie video/* i dokładnego rozszerzenia.
+    if (file.mimetype.startsWith('video/') && hasExtension(file.originalname, VIDEO_EXTENSIONS)) {
       return cb(null, true);
     }
-    cb(new Error('Only video files (mp4, mov, avi, mkv, webm) are allowed!'));
+    cb(new UploadError('Dozwolone są tylko pliki wideo (mp4, mov, avi, mkv, webm).'));
   },
   limits: { fileSize: 50 * 1024 * 1024 } // 50MB limit for videos
 });
@@ -46,6 +46,7 @@ router.post('/upload', authenticateJWT as any, upload.single('video'), async (re
     const { playerId, title } = req.body;
 
     if (!playerId || !title) {
+      discardUpload(req.file);
       return res.status(400).json({ error: 'Player ID and Video Title are required' });
     }
 
@@ -53,11 +54,13 @@ router.post('/upload', authenticateJWT as any, upload.single('video'), async (re
       return res.status(400).json({ error: 'No video file uploaded' });
     }
 
-    const player = await prisma.player.findUnique({
-      where: { id: parseInt(playerId) }
-    });
+    const playerIdNumber = parseInt(playerId);
+    const player = isNaN(playerIdNumber)
+      ? null
+      : await prisma.player.findUnique({ where: { id: playerIdNumber } });
 
     if (!player) {
+      discardUpload(req.file);
       return res.status(404).json({ error: 'Player not found' });
     }
 
@@ -92,8 +95,9 @@ router.post('/upload', authenticateJWT as any, upload.single('video'), async (re
     }
 
     return res.status(201).json(video);
-  } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+  } catch (error) {
+    console.error('Błąd serwera:', error);
+    return res.status(500).json({ error: 'Wystąpił błąd serwera' });
   }
 });
 
@@ -105,8 +109,9 @@ router.get('/player/:playerId', authenticateJWT as any, async (req, res) => {
       orderBy: { createdAt: 'desc' }
     });
     return res.json(videos);
-  } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+  } catch (error) {
+    console.error('Błąd serwera:', error);
+    return res.status(500).json({ error: 'Wystąpił błąd serwera' });
   }
 });
 

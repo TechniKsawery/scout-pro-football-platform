@@ -81,7 +81,7 @@ router.post('/analyze', authenticateJWT as any, async (req: AuthenticatedRequest
     if (genAI) {
       try {
         const model = genAI.getGenerativeModel({ 
-          model: 'gemini-2.5-flash',
+          model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
           safetySettings: [
             { category: HarmCategory.HARM_CATEGORY_HARASSMENT, threshold: HarmBlockThreshold.BLOCK_NONE },
             { category: HarmCategory.HARM_CATEGORY_HATE_SPEECH, threshold: HarmBlockThreshold.BLOCK_NONE },
@@ -131,8 +131,9 @@ router.post('/analyze', authenticateJWT as any, async (req: AuthenticatedRequest
       const fallbackData = generateMockAIAnalysis(player);
       return res.json({ ...fallbackData, isMock: true });
     }
-  } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+  } catch (error) {
+    console.error('Błąd serwera:', error);
+    return res.status(500).json({ error: 'Wystąpił błąd serwera' });
   }
 });
 

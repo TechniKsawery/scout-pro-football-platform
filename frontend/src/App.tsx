@@ -34,7 +34,6 @@ function App() {
   const [authPassword, setAuthPassword] = useState('');
   const [authUsername, setAuthUsername] = useState('');
   const [authName, setAuthName] = useState('');
-  const [authRole, setAuthRole] = useState('SCOUT');
   const [authError, setAuthError] = useState('');
 
   // Stan powiadomień
@@ -159,8 +158,7 @@ function App() {
           username: authUsername,
           email: authEmail,
           password: authPassword,
-          name: authName,
-          role: authRole
+          name: authName
         })
       });
       const data = await res.json();
@@ -229,15 +227,7 @@ function App() {
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
                   <label style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>Hasło</label>
-                  <input type="password" required value={authPassword} onChange={e => setAuthPassword(e.target.value)} className="glass-input" />
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                  <label style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>Rola systemowa</label>
-                  <select value={authRole} onChange={e => setAuthRole(e.target.value)} className="glass-input" style={{ background: 'var(--bg-main)' }}>
-                    <option value="SCOUT">SKAUT (SCOUT)</option>
-                    <option value="HEAD_SCOUT">SZEF SCOUTINGU (HEAD SCOUT)</option>
-                    <option value="ADMIN">ADMINISTRATOR (ADMIN)</option>
-                  </select>
+                  <input type="password" required minLength={8} value={authPassword} onChange={e => setAuthPassword(e.target.value)} className="glass-input" />
                 </div>
               </div>
               <button type="submit" className="btn btn-primary" style={{ width: '100%', gap: '8px', marginBottom: '15px' }}>
